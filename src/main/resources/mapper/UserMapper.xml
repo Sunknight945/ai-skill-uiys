@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uiys.skillai.mapper.UserMapper">
+
+    <!-- 通用结果映射 -->
+    <resultMap id="BaseResultMap" type="com.uiys.skillai.entity.User">
+        <result column="id" property="id" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="deleted" property="deleted" />
+        <result column="version" property="version" />
+        <result column="username" property="username" />
+        <result column="password" property="password" />
+        <result column="nick_name" property="nickName" />
+        <result column="phone" property="phone" />
+        <result column="email" property="email" />
+        <result column="status" property="status" />
+        <result column="role" property="role" />
+        <result column="ai_model_name" property="aiModelName" />
+        <result column="daily_chat_limit" property="dailyChatLimit" />
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, create_time, update_time, deleted, version, username, password, nick_name, phone, email, status, role, ai_model_name, daily_chat_limit
+    </sql>
+
+    <!-- 批量插入 -->
+    <insert id="insertBatch" parameterType="list">
+        INSERT INTO user (id, create_time, update_time, deleted, version, username, password, nick_name, phone, email, status, role, ai_model_name, daily_chat_limit)
+        VALUES
+        <foreach collection="list" item="record" separator=",">
+            (#{record.id}, #{record.createTime}, #{record.updateTime}, #{record.deleted}, #{record.version}, #{record.username}, #{record.password}, #{record.nickName}, #{record.phone}, #{record.email}, #{record.status}, #{record.role}, #{record.aiModelName}, #{record.dailyChatLimit})
+        </foreach>
+    </insert>
+
+    <!-- 批量删除（支持逻辑删除） -->
+    <delete id="deleteByPrimaryKeys" parameterType="map">
+        <choose>
+            <when test="bussDelete != null and bussDelete == true">
+                UPDATE user
+                SET deleted = 1
+                <where>
+                    id IN
+                    <foreach collection="ids" item="id" open="(" close=")" separator=",">
+                        #{id}
+                    </foreach>
+                </where>
+            </when>
+            <otherwise>
+                DELETE FROM user
+                <where>
+                    id IN
+                    <foreach collection="ids" item="id" open="(" close=")" separator=",">
+                        #{id}
+                    </foreach>
+                </where>
+            </otherwise>
+        </choose>
+    </delete>
+
+    <!-- 批量查询 -->
+    <select id="selectBatchByIds" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 批量更新 -->
+    <update id="updateBatchById" parameterType="list">
+        <foreach collection="list" item="record" separator=";">
+            UPDATE user
+            <set>
+                <if test="record.id != null">id = #{record.id},</if>
+                <if test="record.createTime != null">create_time = #{record.createTime},</if>
+                <if test="record.updateTime != null">update_time = #{record.updateTime},</if>
+                <if test="record.deleted != null">deleted = #{record.deleted},</if>
+                <if test="record.version != null">version = version + 1,</if>
+                <if test="record.username != null">username = #{record.username},</if>
+                <if test="record.password != null">password = #{record.password},</if>
+                <if test="record.nickName != null">nick_name = #{record.nickName},</if>
+                <if test="record.phone != null">phone = #{record.phone},</if>
+                <if test="record.email != null">email = #{record.email},</if>
+                <if test="record.status != null">status = #{record.status},</if>
+                <if test="record.role != null">role = #{record.role},</if>
+                <if test="record.aiModelName != null">ai_model_name = #{record.aiModelName},</if>
+                <if test="record.dailyChatLimit != null">daily_chat_limit = #{record.dailyChatLimit},</if>
+            </set>
+            WHERE id = #{record.id}
+        </foreach>
+    </update>
+
+</mapper>

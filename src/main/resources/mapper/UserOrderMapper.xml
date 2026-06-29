@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uiys.skillai.mapper.UserOrderMapper">
+
+    <!-- 通用结果映射 -->
+    <resultMap id="BaseResultMap" type="com.uiys.skillai.entity.UserOrder">
+        <result column="id" property="id" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="deleted" property="deleted" />
+        <result column="version" property="version" />
+        <result column="order_id" property="orderId" />
+        <result column="user_name" property="userName" />
+        <result column="phone" property="phone" />
+        <result column="plan" property="plan" />
+        <result column="price" property="price" />
+        <result column="status" property="status" />
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, create_time, update_time, deleted, version, order_id, user_name, phone, plan, price, status
+    </sql>
+
+    <!-- 批量插入 -->
+    <insert id="insertBatch" parameterType="list">
+        INSERT INTO user_order (id, create_time, update_time, deleted, version, order_id, user_name, phone, plan, price, status)
+        VALUES
+        <foreach collection="list" item="record" separator=",">
+            (#{record.id}, #{record.createTime}, #{record.updateTime}, #{record.deleted}, #{record.version}, #{record.orderId}, #{record.userName}, #{record.phone}, #{record.plan}, #{record.price}, #{record.status})
+        </foreach>
+    </insert>
+
+    <!-- 批量删除（支持逻辑删除） -->
+    <delete id="deleteByPrimaryKeys" parameterType="map">
+        <choose>
+            <when test="bussDelete != null and bussDelete == true">
+                UPDATE user_order
+                SET deleted = 1
+                <where>
+                    id IN
+                    <foreach collection="ids" item="id" open="(" close=")" separator=",">
+                        #{id}
+                    </foreach>
+                </where>
+            </when>
+            <otherwise>
+                DELETE FROM user_order
+                <where>
+                    id IN
+                    <foreach collection="ids" item="id" open="(" close=")" separator=",">
+                        #{id}
+                    </foreach>
+                </where>
+            </otherwise>
+        </choose>
+    </delete>
+
+    <!-- 批量查询 -->
+    <select id="selectBatchByIds" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM user_order
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 批量更新 -->
+    <update id="updateBatchById" parameterType="list">
+        <foreach collection="list" item="record" separator=";">
+            UPDATE user_order
+            <set>
+                <if test="record.id != null">id = #{record.id},</if>
+                <if test="record.createTime != null">create_time = #{record.createTime},</if>
+                <if test="record.updateTime != null">update_time = #{record.updateTime},</if>
+                <if test="record.deleted != null">deleted = #{record.deleted},</if>
+                <if test="record.version != null">version = version + 1,</if>
+                <if test="record.orderId != null">order_id = #{record.orderId},</if>
+                <if test="record.userName != null">user_name = #{record.userName},</if>
+                <if test="record.phone != null">phone = #{record.phone},</if>
+                <if test="record.plan != null">plan = #{record.plan},</if>
+                <if test="record.price != null">price = #{record.price},</if>
+                <if test="record.status != null">status = #{record.status},</if>
+            </set>
+            WHERE id = #{record.id}
+        </foreach>
+    </update>
+
+</mapper>

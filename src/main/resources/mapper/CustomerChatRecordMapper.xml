@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uiys.skillai.mapper.CustomerChatRecordMapper">
+
+    <!-- 通用结果映射 -->
+    <resultMap id="BaseResultMap" type="com.uiys.skillai.entity.CustomerChatRecord">
+        <result column="id" property="id" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="deleted" property="deleted" />
+        <result column="version" property="version" />
+        <result column="user_id" property="userId" />
+        <result column="session_id" property="sessionId" />
+        <result column="model_name" property="modelName" />
+        <result column="ask" property="ask" />
+        <result column="image_url" property="imageUrl" />
+        <result column="answer" property="answer" />
+        <result column="ip" property="ip" />
+        <result column="cost_time" property="costTime" />
+        <result column="input_tokens" property="inputTokens" />
+        <result column="output_tokens" property="outputTokens" />
+        <result column="rag_flag" property="ragFlag" />
+        <result column="tool_names" property="toolNames" />
+        <result column="chat_status" property="chatStatus" />
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, create_time, update_time, deleted, version, user_id, session_id, model_name, ask, image_url, answer, ip, cost_time, input_tokens, output_tokens, rag_flag, tool_names, chat_status
+    </sql>
+
+    <!-- 批量插入 -->
+    <insert id="insertBatch" parameterType="list">
+        INSERT INTO customer_chat_record (id, create_time, update_time, deleted, version, user_id, session_id, model_name, ask, image_url, answer, ip, cost_time, input_tokens, output_tokens, rag_flag, tool_names, chat_status)
+        VALUES
+        <foreach collection="list" item="record" separator=",">
+            (#{record.id}, #{record.createTime}, #{record.updateTime}, #{record.deleted}, #{record.version}, #{record.userId}, #{record.sessionId}, #{record.modelName}, #{record.ask}, #{record.imageUrl}, #{record.answer}, #{record.ip}, #{record.costTime}, #{record.inputTokens}, #{record.outputTokens}, #{record.ragFlag}, #{record.toolNames}, #{record.chatStatus})
+        </foreach>
+    </insert>
+
+    <!-- 批量删除（支持逻辑删除） -->
+    <delete id="deleteByPrimaryKeys" parameterType="map">
+        <choose>
+            <when test="bussDelete != null and bussDelete == true">
+                UPDATE customer_chat_record
+                SET deleted = 1
+                <where>
+                    id IN
+                    <foreach collection="ids" item="id" open="(" close=")" separator=",">
+                        #{id}
+                    </foreach>
+                </where>
+            </when>
+            <otherwise>
+                DELETE FROM customer_chat_record
+                <where>
+                    id IN
+                    <foreach collection="ids" item="id" open="(" close=")" separator=",">
+                        #{id}
+                    </foreach>
+                </where>
+            </otherwise>
+        </choose>
+    </delete>
+
+    <!-- 批量查询 -->
+    <select id="selectBatchByIds" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM customer_chat_record
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 批量更新 -->
+    <update id="updateBatchById" parameterType="list">
+        <foreach collection="list" item="record" separator=";">
+            UPDATE customer_chat_record
+            <set>
+                <if test="record.id != null">id = #{record.id},</if>
+                <if test="record.createTime != null">create_time = #{record.createTime},</if>
+                <if test="record.updateTime != null">update_time = #{record.updateTime},</if>
+                <if test="record.deleted != null">deleted = #{record.deleted},</if>
+                <if test="record.version != null">version = version + 1,</if>
+                <if test="record.userId != null">user_id = #{record.userId},</if>
+                <if test="record.sessionId != null">session_id = #{record.sessionId},</if>
+                <if test="record.modelName != null">model_name = #{record.modelName},</if>
+                <if test="record.ask != null">ask = #{record.ask},</if>
+                <if test="record.imageUrl != null">image_url = #{record.imageUrl},</if>
+                <if test="record.answer != null">answer = #{record.answer},</if>
+                <if test="record.ip != null">ip = #{record.ip},</if>
+                <if test="record.costTime != null">cost_time = #{record.costTime},</if>
+                <if test="record.inputTokens != null">input_tokens = #{record.inputTokens},</if>
+                <if test="record.outputTokens != null">output_tokens = #{record.outputTokens},</if>
+                <if test="record.ragFlag != null">rag_flag = #{record.ragFlag},</if>
+                <if test="record.toolNames != null">tool_names = #{record.toolNames},</if>
+                <if test="record.chatStatus != null">chat_status = #{record.chatStatus},</if>
+            </set>
+            WHERE id = #{record.id}
+        </foreach>
+    </update>
+
+</mapper>

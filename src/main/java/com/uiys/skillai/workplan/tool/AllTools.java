@@ -245,9 +245,9 @@ public class AllTools {
             String privateKeyString = "" +
                     "MC4CAQAwBQYDK2VwBCIEILscG2BtbFIyRGKnJ6lYi/Z8x2MqFRfFJT4PJyHqlmlb" +
                     ""
-                    .replace("-----BEGIN PRIVATE KEY-----", "")
-                    .replace("-----END PRIVATE KEY-----", "")
-                    .replaceAll("\\s+", "");  // 去掉所有空格和换行
+                            .replace("-----BEGIN PRIVATE KEY-----", "")
+                            .replace("-----END PRIVATE KEY-----", "")
+                            .replaceAll("\\s+", "");  // 去掉所有空格和换行
 
             byte[] privateKeyBytes = Base64.getDecoder().decode(privateKeyString);
             PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(privateKeyBytes);
@@ -358,6 +358,18 @@ public class AllTools {
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         return dtf.format(now);
     }
+
+
+    /**
+     * 时间查询
+     */
+    @Tool(description = "判断手机号是否正常")
+    public String verifyPhone(@ToolParam(description = "用户的手机号,用于鉴别手机号的真伪") String phoneNum) {
+        String verify = PhoneValidatorTool.verify(phoneNum);
+        return verify;
+    }
+
+
 
 
 }

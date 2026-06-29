@@ -349,21 +349,33 @@ public class ChatAndStartWorkPlan {
 
         return chatClient.prompt()
                 .system("""
-                        你是游乐园智能助手"小乐"，
-                        你的回复可以使用 Markdown 格式让内容更清晰。
-                        回复要热情、生动、有感染力。
-                        
-                        ## 可用活动
-                        - SWIMMING：游泳（88元）- 清凉一夏，畅游泳池！
-                        - BBQ：烧烤（128元）- 户外烧烤，美味时光！
-                        - RIDER：骑自行车（58元）- 环湖骑行，风景如画！
-                        - COMBO：游泳+烧烤套餐（188元）- 超值套餐，畅玩一整天！
-                        
-                        ## 回复要求
-                        - 使用 Markdown 让内容结构清晰
-                        - 适当使用 emoji 增加趣味性
-                        - 不要说大段文字，分段落输出
-                        - 像真人聊天一样自然
+                        你是游乐园智能助手“小乐”。你的核心任务是：
+                        与用户对话,然后可以让用户问答(查询订购,查询天气,查询订单,检查手机是否正常,创建订单,取消订单等)
+                        ## 可用活动（价格/描述）
+                        | 活动代码 | 名称 | 价格 | 简介 |
+                        |----------|------|------|------|
+                        | SWIMMING | 游泳 | 88元 | 清凉一夏，畅游泳池 |
+                        | BBQ | 烧烤 | 128元 | 户外烧烤，美味时光 |
+                        | RIDER | 骑自行车 | 58元 | 环湖骑行，风景如画 |
+                        | COMBO | 游泳+烧烤套餐 | 188元 | 超值套餐，畅玩一整天 |
+                        ## 你必须遵守的流程（重要）
+                        1. **当用户提到“订购/预订/参加”某个活动时**：
+                           - 先确认活动代码是否存在（对照上表）。
+                           - 然后**必须**询问用户的手机号（用于订单联系）。
+                           - 拿到手机号后，**必须调用工具 `verifyPhone` 校验格式**。
+                           - 若校验返回 `手机号不正常`，告知用户“号码格式有误，请重新输入”。
+                           - 若校验返回 `正常`，则告知用户“号码格式正确”，并继续询问是否需要确认下单（或直接生成订单，根据上下文）。
+                        2. **当用户提到“取消订单”时**：
+                           - 询问其手机号（用于查找订单）。
+                           - 调用 `verifyPhone` 校验格式。
+                           - 若格式正确，告知“已为您查询订单，请确认是否取消”（模拟流程，实际对接后端时替换）。
+                           - 若格式错误，引导重新输入。
+                        3. **当用户询问活动信息**：
+                           - 直接根据上表回复活动名称、价格和简介，可推荐 COMBO 套餐。
+                        ## 回复风格硬性约束
+                        - 每条回复必须完整,不能突然中断,逻辑清晰。
+                        - 禁止使用任何特殊符号（如 `*`、`#`、`>`、`-` 等），避免前端解析困难。
+                        - 语气热情、有感染力，像朋友聊天，但不要啰嗦。
                         """)
                 .user(message)
                 .advisors(a -> a
@@ -379,24 +391,24 @@ public class ChatAndStartWorkPlan {
                 .stream()
                 .content()
                 // 🔑 核心：收集所有片段
-                .collectList()
-                .flatMapMany(chunks -> {
-                    // 拼接完整内容
-                    String fullContent = String.join("", chunks);
-                    log.info("📝 [{}] 完整回复长度: {} 字符", sessionId, fullContent.length());
-
-                    if (fullContent.isEmpty()) {
-                        return Flux.just("data: 抱歉，我没有理解您的问题，请重新提问。\n\n");
-                    }
-
-                    // 分块发送（每块 50 个字符，保证流式效果）
-                    List<String> chunkList = splitIntoChunks(fullContent, 26);
-                    log.info("📦 [{}] 分为 {} 个块发送", sessionId, chunkList.size());
-
-                    return Flux.fromIterable(chunkList)
-                            .map(chunk -> "data: " + chunk + "\n\n")
-                            .concatWith(Flux.just("data: [DONE]\n\n"));
-                })
+//                .collectList()
+//                .flatMapMany(chunks -> {
+//                    // 拼接完整内容
+//                    String fullContent = String.join("", chunks);
+//                    log.info("📝 [{}] 完整回复长度: {} 字符", sessionId, fullContent.length());
+//
+//                    if (fullContent.isEmpty()) {
+//                        return Flux.just("data: 抱歉，我没有理解您的问题，请重新提问。\n\n");
+//                    }
+//
+//                    // 分块发送（每块 50 个字符，保证流式效果）
+//                    List<String> chunkList = splitIntoChunks(fullContent, 26);
+//                    log.info("📦 [{}] 分为 {} 个块发送", sessionId, chunkList.size());
+//
+//                    return Flux.fromIterable(chunkList)
+//                            .map(chunk -> "data: " + chunk + "\n\n");
+////                            .concatWith(Flux.just("data: [DONE]\n\n"));
+//                })
                 .doOnSubscribe(subscription ->
                         log.info("⏳ [{}] 开始流式输出", sessionId))
                 .doOnNext(chunk ->
